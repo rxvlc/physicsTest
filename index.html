@@ -1,0 +1,267 @@
+<!DOCTYPE html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <title>Autoevaluación Física</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+
+    <link
+      href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css"
+      rel="stylesheet"
+    />
+
+    <style>
+      body {
+        background: #f4f6f9;
+      }
+      .question-card.correct {
+        border-left: 6px solid #28a745;
+      }
+      .question-card.incorrect {
+        border-left: 6px solid #dc3545;
+      }
+      .solution {
+        display: none;
+      }
+    </style>
+  </head>
+
+  <body>
+    <div class="container my-5">
+      <h1 class="text-center mb-4">📘 Test de Física</h1>
+
+      <div class="text-center mb-4">
+        <select
+          id="mode"
+          class="form-select w-auto mx-auto"
+          onchange="updateMode()"
+        >
+          <option value="study">Modo estudio</option>
+          <option value="exam">Modo examen</option>
+        </select>
+      </div>
+
+      <div id="quiz"></div>
+
+      <div class="text-center mt-4">
+        <button class="btn btn-primary btn-lg me-2" onclick="showScore()">
+          📊 Obtener puntuación
+        </button>
+      </div>
+
+      <h3 class="text-center mt-4" id="result"></h3>
+    </div>
+
+    <script>
+      const questions = [
+        {
+          text: "La fuerza magnética sobre una carga en movimiento:",
+          options: [
+            "Es cero cuando la velocidad es perpendicular al campo magnético",
+            "Es siempre perpendicular a la velocidad de la carga o nula",
+            "Depende de la masa de la carga",
+            "Es máxima cuando la velocidad es paralela al campo",
+          ],
+          correct: 1,
+        },
+        {
+          text: "Una espira con libertad de movimiento recorrida por corriente en un campo magnético uniforme:",
+          options: [
+            "No gira",
+            "Gira hasta que su momento magnético queda perpendicular a B",
+            "Gira hasta alinearse con su momento magnético paralelo a B",
+            "Gira hasta quedar antiparalela a B",
+          ],
+          correct: 2,
+        },
+        {
+          text: "La unidad del campo magnético B en el SI es:",
+          options: ["Newton", "Weber", "Voltio", "Tesla"],
+          correct: 3,
+        },
+        {
+          text: "El momento de fuerzas sobre una espira en un campo magnético uniforme es:",
+          options: [
+            "Nulo",
+            "Independiente del campo",
+            "Directamente proporcional al campo",
+            "Inversamente proporcional al campo",
+          ],
+          correct: 2,
+        },
+        {
+          text: "Una partícula cargada en movimiento genera:",
+          options: [
+            "Solo campo eléctrico",
+            "Solo campo magnético",
+            "Campo eléctrico y magnético",
+            "Ningún campo",
+          ],
+          correct: 2,
+        },
+        {
+          text: "La fuerza magnética neta sobre una espira plana rectangular en un campo uniforme es:",
+          options: [
+            "Siempre distinta de cero",
+            "Siempre positiva",
+            "Siempre negativa",
+            "Nula",
+          ],
+          correct: 3,
+        },
+        {
+          text: "Dos corrientes eléctricas paralelas que circulan en sentido opuesto:",
+          options: ["Se atraen", "No interactúan", "Se repelen", "Se anulan"],
+          correct: 2,
+        },
+        {
+          text: "La unidad del flujo magnético en el SI es:",
+          options: ["Tesla", "Weber", "Joule", "Henrio"],
+          correct: 1,
+        },
+        {
+          text: "En un ciclo de histéresis magnética, el campo coercitivo es:",
+          options: [
+            "La imantación remanente",
+            "El valor máximo de imantación",
+            "El campo externo necesario para anular la imantación",
+            "La imantación al subir la temperatura",
+          ],
+          correct: 2,
+        },
+        {
+          text: "Al reducir a la mitad la corriente en un solenoide, el campo magnético:",
+          options: [
+            "Se duplica",
+            "Permanece igual",
+            "Se reduce a la mitad",
+            "Aumenta al cuádruple",
+          ],
+          correct: 2,
+        },
+        {
+          text: "Según la ley de Lenz, la corriente inducida:",
+          options: [
+            "Aumenta el flujo",
+            "Se opone a la variación del flujo que la produce",
+            "Tiene siempre el mismo sentido",
+            "No depende del flujo",
+          ],
+          correct: 1,
+        },
+        {
+          text: "La impedancia de un circuito RC en serie:",
+          options: [
+            "Depende solo de R",
+            "Depende solo de la frecuencia",
+            "Depende de R, C y la frecuencia",
+            "Es igual a R",
+          ],
+          correct: 2,
+        },
+        {
+          text: "Si XL > XC, el desfase entre tensión y corriente es:",
+          options: [
+            "Negativo",
+            "Nulo",
+            "90° siempre",
+            "Positivo: la tensión adelanta",
+          ],
+          correct: 3,
+        },
+        {
+          text: "La ley de acción de masas:",
+          options: [
+            "Relaciona masa y carga",
+            "Describe la resistencia con la temperatura",
+            "Relaciona concentraciones de portadores",
+            "Permite calcular la masa del semiconductor",
+          ],
+          correct: 2,
+        },
+        {
+          text: "La conductividad de un semiconductor intrínseco al aumentar la temperatura:",
+          options: [
+            "Disminuye",
+            "Permanece constante",
+            "Aumenta por generación de pares electrón-hueco",
+            "Depende solo del dopado",
+          ],
+          correct: 2,
+        },
+      ];
+
+      // desordenar
+      questions.sort(() => Math.random() - 0.5);
+
+      const quiz = document.getElementById("quiz");
+
+      function render() {
+        quiz.innerHTML = "";
+        questions.forEach((q, i) => {
+          quiz.innerHTML += `
+  <div class="card mb-3 question-card" id="q${i}">
+   <div class="card-body">
+    <h5>${i + 1}. ${q.text}</h5>
+    ${q.options
+      .map(
+        (o, j) => `
+     <div class="form-check">
+      <input class="form-check-input" type="radio" name="q${i}" value="${j}">
+      <label class="form-check-label">${o}</label>
+     </div>`
+      )
+      .join("")}
+    <p class="solution text-success mt-2">✔ ${q.options[q.correct]}</p>
+    <button class="btn btn-sm btn-outline-success mt-2 solution-btn"
+            onclick="toggleSolution(${i})">
+            Ver solución
+    </button>
+   </div>
+  </div>`;
+        });
+        updateMode();
+      }
+
+      function updateMode() {
+        const mode = document.getElementById("mode").value;
+        document.querySelectorAll(".solution-btn").forEach((b) => {
+          b.style.display = mode === "study" ? "inline-block" : "none";
+        });
+      }
+
+      function toggleSolution(i) {
+        const s = document.querySelector(`#q${i} .solution`);
+        s.style.display = s.style.display === "block" ? "none" : "block";
+      }
+
+      function showScore() {
+        let score = 0;
+        const mode = document.getElementById("mode").value;
+
+        questions.forEach((q, i) => {
+          const sel = document.querySelector(`input[name="q${i}"]:checked`);
+          const card = document.getElementById(`q${i}`);
+          card.classList.remove("correct", "incorrect");
+
+          if (sel && +sel.value === q.correct) {
+            score++;
+            card.classList.add("correct");
+          } else {
+            card.classList.add("incorrect");
+          }
+
+          if (mode === "exam") {
+            card.querySelector(".solution").style.display = "block";
+          }
+        });
+
+        document.getElementById(
+          "result"
+        ).innerText = `Puntuación: ${score} / ${questions.length}`;
+      }
+
+      render();
+    </script>
+  </body>
+</html>
